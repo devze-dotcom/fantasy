@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Fortune Tiger - Fantasy</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&family=Roboto:wght@400;700&display=swap');
+
+        :root {
+            --ouro: #FFD700; --ouro-escuro: #B8860B; --escarlate: #DC143C;
+            --laranja: #FF8C00; --verde: #00C853; --bg-dark: #121212;
+            --card-bg: rgba(0, 0, 0, 0.6); --app-width: 420px;
+        }
+
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; padding: 0; background-color: var(--bg-dark); font-family: 'Roboto', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        
+        #app-container {
+            width: 100%; max-width: var(--app-width); height: 100vh; max-height: 850px;
+            background: linear-gradient(135deg, var(--laranja), #ff2a00); position: relative;
+            overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 0 50px rgba(255, 140, 0, 0.3);
+        }
+        @media (min-width: 421px) { #app-container { height: 90vh; border-radius: 20px; border: 4px solid var(--ouro); } }
+
+        .particles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; background-image: radial-gradient(circle at 50% 50%, rgba(255, 215, 0, 0.2) 2px, transparent 3px); background-size: 50px 50px; animation: moveBg 20s linear infinite; }
+        @keyframes moveBg { 0% { background-position: 0 0; } 100% { background-position: 100px 100px; } }
+
+        header { background: rgba(0, 0, 0, 0.8); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--ouro); z-index: 10; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        .user-info { display: flex; align-items: center; gap: 10px; color: white; font-family: 'Poppins', sans-serif; }
+        .avatar { font-size: 2rem; background: radial-gradient(circle, var(--ouro), var(--laranja)); border-radius: 50%; width: 45px; height: 45px; display: flex; justify-content: center; align-items: center; border: 2px solid white; animation: pulseGlow 2s infinite; }
+        .balance-box { background: rgba(255, 255, 255, 0.1); padding: 5px 15px; border-radius: 20px; border: 1px solid var(--ouro); color: var(--ouro); font-weight: bold; font-size: 1.1rem; display: flex; align-items: center; gap: 5px; transition: transform 0.2s, color 0.2s; }
+        .balance-box.win { color: var(--verde); transform: scale(1.1); text-shadow: 0 0 10px var(--verde); }
+        .balance-box.lose { color: var(--escarlate); transform: scale(0.9); }
+        @keyframes pulseGlow { 0% { box-shadow: 0 0 5px var(--ouro); } 50% { box-shadow: 0 0 20px var(--ouro), 0 0 30px var(--laranja); } 100% { box-shadow: 0 0 5px var(--ouro); } }
+
+        main { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 20px 15px 90px 15px; z-index: 1; position: relative; }
+        
+        .score-board { background: var(--card-bg); border: 2px solid var(--ouro); border-radius: 12px; padding: 15px; text-align: center; margin-bottom: 20px; color: white; }
+        .btn-cassino { background: linear-gradient(to bottom, var(--ouro), var(--ouro-escuro)); border: 2px solid #fff; color: #4a0000; font-family: 'Poppins', sans-serif; font-size: 1.2rem; font-weight: 800; text-transform: uppercase; padding: 15px; border-radius: 12px; width: 100%; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.4), inset 0 2px 5px rgba(255,255,255,0.8); transition: all 0.1s; }
+        .btn-cassino:active { transform: translateY(4px); box-shadow: 0 1px 5px rgba(0,0,0,0.4); }
+        .btn-cassino:disabled { filter: grayscale(1); cursor: not-allowed; }
+
+        /* FANTASY CSS */
+        .stage { background: radial-gradient(circle, #2e7d32, #1b5e20); border: 4px solid var(--ouro); border-radius: 15px; height: 350px; position: relative; margin-bottom: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.5), inset 0 0 30px rgba(0,0,0,0.5); }
+        .stage::before { content: ''; position: absolute; top: 50%; left: 0; width: 100%; height: 2px; background: rgba(255,255,255,0.4); }
+        .stage::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 80px; height: 80px; border: 2px solid rgba(255,255,255,0.4); border-radius: 50%; }
+        .player { width: 40px; height: 40px; background: var(--ouro); border: 2px solid #fff; border-radius: 50%; position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: bold; color: #000; box-shadow: 0 4px 8px rgba(0,0,0,0.6); z-index: 2; }
+        .player-points { background: var(--bg-dark); color: var(--ouro); padding: 2px 4px; border-radius: 4px; margin-top: 2px; font-size: 0.7rem;}
+        .p-gk  { bottom: 5%; left: calc(50% - 20px); } .p-ld  { bottom: 25%; left: 10%; } .p-zd  { bottom: 18%; left: 30%; } .p-ze  { bottom: 18%; right: 30%; } .p-le  { bottom: 25%; right: 10%; } .p-md  { top: 48%; left: 20%; } .p-mc  { top: 52%; left: calc(50% - 20px); } .p-me  { top: 48%; right: 20%; } .p-ad  { top: 15%; left: 15%; } .p-ca  { top: 8%; left: calc(50% - 20px); } .p-ae  { top: 15%; right: 15%; }
+
+        nav { position: absolute; bottom: 0; left: 0; width: 100%; background: var(--bg-dark); border-top: 2px solid var(--ouro); display: flex; justify-content: space-around; padding: 10px 0 20px 0; z-index: 10; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: #888; font-size: 0.8rem; cursor: pointer; transition: 0.3s; text-decoration: none; }
+        .nav-item .icon { font-size: 1.5rem; margin-bottom: 3px; filter: grayscale(1); }
+        .nav-item.active { color: var(--ouro); }
+        .nav-item.active .icon { filter: grayscale(0); transform: scale(1.1); text-shadow: 0 0 10px var(--ouro);}
+
+        #win-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 100; display: none; flex-direction: column; justify-content: center; align-items: center; color: var(--ouro); font-family: 'Poppins'; text-align: center; }
+        #win-overlay h1 { font-size: 3rem; text-shadow: 0 0 20px var(--laranja); margin: 0;}
+        #win-overlay.active { display: flex; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+<div id="app-container">
+    <div class="particles"></div>
+    <header>
+        <div class="user-info">
+            <div class="avatar">🐯</div>
+            <div style="font-weight: bold;">TigreBR</div>
+        </div>
+        <div class="balance-box" id="balance-display">
+            R$ <span>0.00</span>
+        </div>
+    </header>
+
+    <main>
+        <section>
+            <div class="score-board">
+                <h3 style="margin:0; color: var(--ouro); font-family: 'Poppins';">Copa Fantasy Premium</h3>
+                <p style="margin:5px 0 0 0; font-size:0.9rem;">Custo: R$ 5,00 | Prêmio: R$ 15,00 (Meta: > 50 pts)</p>
+                <div style="font-size: 2.5rem; font-weight: bold; color: #fff; margin-top: 10px;" id="fantasy-score">0.0</div>
+            </div>
+
+            <div class="stage" id="campo">
+                <div class="player p-gk"><span class="player-points">0</span></div>
+                <div class="player p-ld"><span class="player-points">0</span></div>
+                <div class="player p-zd"><span class="player-points">0</span></div>
+                <div class="player p-ze"><span class="player-points">0</span></div>
+                <div class="player p-le"><span class="player-points">0</span></div>
+                <div class="player p-md"><span class="player-points">0</span></div>
+                <div class="player p-mc"><span class="player-points">0</span></div>
+                <div class="player p-me"><span class="player-points">0</span></div>
+                <div class="player p-ad"><span class="player-points">0</span></div>
+                <div class="player p-ca"><span class="player-points">0</span></div>
+                <div class="player p-ae"><span class="player-points">0</span></div>
+            </div>
+
+            <button class="btn-cassino" id="btn-fantasy" onclick="playFantasy()">Simular Rodada</button>
+        </section>
+    </main>
+
+    <div id="win-overlay">
+        <h1>🎉 BIG WIN 🎉</h1>
+        <div style="font-size: 5rem; margin: 10px 0;">🐯</div>
+        <h2 style="color: white;" id="win-amount">+ R$ 0.00</h2>
+    </div>
+
+    <nav>
+        <a href="index.html" class="nav-item active">
+            <span class="icon">⚽</span><span>Fantasy</span>
+        </a>
+        <a href="raspadinha.html" class="nav-item">
+            <span class="icon">🎟️</span><span>Raspadinha</span>
+        </a>
+        <a href="crash.html" class="nav-item">
+            <span class="icon">📈</span><span>Crash</span>
+        </a>
+        <a href="roleta.html" class="nav-item">
+            <span class="icon">🎡</span><span>Roleta</span>
+        </a>
+    </nav>
+</div>
+
+<script>
+    // GLOBAL JS
+    let balance = parseFloat(localStorage.getItem('tigerBalance')) || 100.00;
+    function updateBalanceUI() { document.querySelector('#balance-display span').innerText = balance.toFixed(2); localStorage.setItem('tigerBalance', balance); }
+    function changeBalance(amount) { if (balance + amount < 0) return false; balance += amount; updateBalanceUI(); const box = document.getElementById('balance-display'); box.classList.remove('win', 'lose'); void box.offsetWidth; box.classList.add(amount > 0 ? 'win' : 'lose'); return true; }
+    function showWin(amount) { const overlay = document.getElementById('win-overlay'); document.getElementById('win-amount').innerText = `+ R$ ${amount.toFixed(2)}`; overlay.classList.add('active'); setTimeout(() => overlay.classList.remove('active'), 2500); }
+    updateBalanceUI();
+
+    // FANTASY JS
+    function playFantasy() {
+        if(!changeBalance(-5)) return alert('Saldo insuficiente!');
+        const btn = document.getElementById('btn-fantasy');
+        btn.disabled = true; btn.innerText = "Simulando...";
+        const points = document.querySelectorAll('.player-points');
+        let total = 0;
+        points.forEach(el => {
+            let pts = (Math.random() * 12) - 2;
+            total += pts;
+            el.innerText = pts.toFixed(1);
+            el.style.color = pts < 0 ? 'var(--escarlate)' : 'var(--ouro)';
+            el.parentElement.style.transform = 'scale(1.2)';
+            setTimeout(() => el.parentElement.style.transform = 'scale(1)', 300);
+        });
+        document.getElementById('fantasy-score').innerText = total.toFixed(1);
+        setTimeout(() => {
+            if(total > 50) { changeBalance(15); showWin(15); }
+            btn.disabled = false; btn.innerText = "Simular Rodada";
+        }, 500);
+    }
+</script>
+</body>
+</html>
